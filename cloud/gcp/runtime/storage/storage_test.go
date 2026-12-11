@@ -691,6 +691,47 @@ var _ = Describe("Storage", func() {
 	})
 
 	Context("Exists", func() {
+		It("finds objects in multiple buckets using the same storage plugin", func() {
+			ctrl := gomock.NewController(GinkgoT())
+			defer ctrl.Finish()
+
+			storageClient := storage_mock.NewMockStorageClient(ctrl)
+			bucketIterator := storage_mock.NewMockBucketIterator(ctrl)
+			storagePlugin, err := storage_service.NewWithClient(storageClient)
+			Expect(err).NotTo(HaveOccurred())
+
+			storageClient.EXPECT().Buckets(gomock.Any(), gomock.Any()).Return(bucketIterator)
+			gomock.InOrder(
+				bucketIterator.EXPECT().Next().Return(&storage.BucketAttrs{
+					Name:   "first-bucket-1234",
+					Labels: map[string]string{"x-nitric-test-stack-name": "first-bucket"},
+				}, nil),
+				bucketIterator.EXPECT().Next().Return(&storage.BucketAttrs{
+					Name:   "second-bucket-1234",
+					Labels: map[string]string{"x-nitric-test-stack-name": "second-bucket"},
+				}, nil),
+				bucketIterator.EXPECT().Next().Return(nil, iterator.Done),
+			)
+
+			ctx := context.Background()
+			for _, name := range []string{"first-bucket", "second-bucket"} {
+				bucket := storage_mock.NewMockBucketHandle(ctrl)
+				object := storage_mock.NewMockObjectHandle(ctrl)
+				storageClient.EXPECT().Bucket(name + "-1234").Return(bucket)
+				bucket.EXPECT().Object("test-key").Return(object)
+				object.EXPECT().Attrs(ctx).Return(&storage.ObjectAttrs{}, nil)
+			}
+
+			for _, name := range []string{"first-bucket", "second-bucket"} {
+				response, err := storagePlugin.Exists(ctx, &storagePb.StorageExistsRequest{
+					BucketName: name,
+					Key:        "test-key",
+				})
+				Expect(err).NotTo(HaveOccurred(), "checking %s", name)
+				Expect(response.Exists).To(BeTrue())
+			}
+		})
+
 		When("The bucket exists", func() {
 			When("The item exists", func() {
 				ctrl := gomock.NewController(GinkgoT())
