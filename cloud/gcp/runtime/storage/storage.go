@@ -20,6 +20,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"sync"
 	"time"
 
 	"github.com/nitrictech/nitric/cloud/common/deploy/tags"
@@ -43,15 +44,19 @@ type StorageStorageService struct {
 	// plugin.UnimplementedStoragePlugin
 	client    ifaces_gcloud_storage.StorageClient
 	projectID string
+	cacheMu   sync.Mutex
 	cache     map[string]ifaces_gcloud_storage.BucketHandle
 }
 
 var _ storagePb.StorageServer = &StorageStorageService{}
 
 func (s *StorageStorageService) getBucketByName(bucket string) (ifaces_gcloud_storage.BucketHandle, error) {
+	s.cacheMu.Lock()
+	defer s.cacheMu.Unlock()
+
 	if s.cache == nil {
 		buckets := s.client.Buckets(context.Background(), s.projectID)
-		s.cache = make(map[string]ifaces_gcloud_storage.BucketHandle)
+		cache := make(map[string]ifaces_gcloud_storage.BucketHandle)
 		for {
 			b, err := buckets.Next()
 			if errors.Is(err, iterator.Done) {
@@ -61,10 +66,11 @@ func (s *StorageStorageService) getBucketByName(bucket string) (ifaces_gcloud_st
 				return nil, fmt.Errorf("an error occurred finding bucket: %s; %w", bucket, err)
 			}
 
-			if name, ok := b.Labels[tags.GetResourceNameKey(env.GetNitricStackID())]; ok && name == bucket {
-				s.cache[name] = s.client.Bucket(b.Name)
+			if name, ok := b.Labels[tags.GetResourceNameKey(env.GetNitricStackID())]; ok {
+				cache[name] = s.client.Bucket(b.Name)
 			}
 		}
+		s.cache = cache
 	}
 
 	if b, ok := s.cache[bucket]; ok {
