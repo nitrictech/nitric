@@ -704,11 +704,11 @@ var _ = Describe("Storage", func() {
 			gomock.InOrder(
 				bucketIterator.EXPECT().Next().Return(&storage.BucketAttrs{
 					Name:   "first-bucket-1234",
-					Labels: map[string]string{"x-nitric-test-stack-name": "first-bucket"},
+					Labels: map[string]string{"x-nitric-test-stack-name": "first-bucket", "x-nitric-test-stack-type": "bucket"},
 				}, nil),
 				bucketIterator.EXPECT().Next().Return(&storage.BucketAttrs{
 					Name:   "second-bucket-1234",
-					Labels: map[string]string{"x-nitric-test-stack-name": "second-bucket"},
+					Labels: map[string]string{"x-nitric-test-stack-name": "second-bucket", "x-nitric-test-stack-type": "bucket"},
 				}, nil),
 				bucketIterator.EXPECT().Next().Return(nil, iterator.Done),
 			)

@@ -63,7 +63,7 @@ func (s *PubsubQueueService) getPubsubTopicFromName(queue string) (ifaces_pubsub
 
 	if s.cache == nil {
 		topics := s.client.Topics(context.Background())
-		s.cache = make(map[string]ifaces_pubsub.Topic)
+		cache := make(map[string]ifaces_pubsub.Topic)
 		stackID := env.GetNitricStackID()
 		for {
 			t, err := topics.Next()
@@ -82,9 +82,11 @@ func (s *PubsubQueueService) getPubsubTopicFromName(queue string) (ifaces_pubsub
 			resType, hasType := labels[tags.GetResourceTypeKey(stackID)]
 
 			if name, ok := labels[tags.GetResourceNameKey(stackID)]; ok && hasType && resType == "queue" {
-				s.cache[name] = t
+				cache[name] = t
 			}
 		}
+		// Only keep a complete listing, so an error part way through is retried on the next call.
+		s.cache = cache
 	}
 
 	if t, ok := s.cache[queue]; ok {

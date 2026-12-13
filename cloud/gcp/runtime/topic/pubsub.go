@@ -63,7 +63,8 @@ func (s *PubsubEventService) getPubsubTopicFromName(topic string) (ifaces_pubsub
 
 	if s.cache == nil {
 		topics := s.client.Topics(context.Background())
-		s.cache = make(map[string]ifaces_pubsub.Topic)
+		cache := make(map[string]ifaces_pubsub.Topic)
+		stackID := env.GetNitricStackID()
 		for {
 			t, err := topics.Next()
 			if errors.Is(err, iterator.Done) {
@@ -78,12 +79,14 @@ func (s *PubsubEventService) getPubsubTopicFromName(topic string) (ifaces_pubsub
 				return nil, fmt.Errorf("an error occurred finding topic labels: %s; %w", topic, err)
 			}
 
-			resType, hasType := labels[tags.GetResourceTypeKey(env.GetNitricStackID())]
+			resType, hasType := labels[tags.GetResourceTypeKey(stackID)]
 
-			if name, ok := labels[tags.GetResourceNameKey(env.GetNitricStackID())]; ok && hasType && resType == "topic" {
-				s.cache[name] = t
+			if name, ok := labels[tags.GetResourceNameKey(stackID)]; ok && hasType && resType == "topic" {
+				cache[name] = t
 			}
 		}
+		// Only keep a complete listing, so an error part way through is retried on the next call.
+		s.cache = cache
 	}
 
 	if topic, ok := s.cache[topic]; ok {
