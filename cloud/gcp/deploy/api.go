@@ -318,9 +318,9 @@ func gcpOperation(apiName string, op *openapi2.Operation, urls map[string]string
 		}
 	}
 
-	for i, r := range op.Responses {
+	for _, r := range op.Responses.Map() {
 		if r.Description == "" {
-			op.Responses[i].Description = name
+			r.Description = name
 		}
 	}
 
