@@ -23,11 +23,14 @@ import (
 	"sync"
 	"time"
 
+	"github.com/nitrictech/nitric/cloud/common/deploy/resources"
 	"github.com/nitrictech/nitric/cloud/common/deploy/tags"
 	"github.com/nitrictech/nitric/cloud/gcp/runtime/env"
 
 	"cloud.google.com/go/storage"
 	"golang.org/x/oauth2/google"
+	"golang.org/x/sync/singleflight"
+	"golang.org/x/time/rate"
 	"google.golang.org/api/googleapi"
 	"google.golang.org/api/iamcredentials/v1"
 	"google.golang.org/api/iterator"
@@ -40,44 +43,143 @@ import (
 	storagePb "github.com/nitrictech/nitric/core/pkg/proto/storage/v1"
 )
 
+// bucketRefreshInterval is the minimum time between bucket listings. It stops a
+// bucket name that doesn't exist, or a listing that keeps failing, from
+// re-listing every bucket in the project on every request.
+const bucketRefreshInterval = 10 * time.Second
+
+// bucketListTimeout bounds a single listing of the project's buckets.
+const bucketListTimeout = 30 * time.Second
+
+var errBucketNotFound = errors.New("bucket not found")
+
 type StorageStorageService struct {
 	// plugin.UnimplementedStoragePlugin
 	client    ifaces_gcloud_storage.StorageClient
 	projectID string
-	cacheMu   sync.Mutex
-	cache     map[string]ifaces_gcloud_storage.BucketHandle
+
+	// refreshes shares one in-flight bucket listing between concurrent callers.
+	refreshes singleflight.Group
+	// refreshLimiter permits at most one bucket listing per bucketRefreshInterval.
+	refreshLimiter *rate.Limiter
+
+	bucketsMu sync.RWMutex
+	// buckets maps nitric bucket names to their GCS handles. It is nil until a listing succeeds.
+	buckets map[string]ifaces_gcloud_storage.BucketHandle
+	// lastRefreshErr is the result of the most recent listing, returned while further listings are rate limited.
+	lastRefreshErr error
 }
 
 var _ storagePb.StorageServer = &StorageStorageService{}
 
-func (s *StorageStorageService) getBucketByName(bucket string) (ifaces_gcloud_storage.BucketHandle, error) {
-	s.cacheMu.Lock()
-	defer s.cacheMu.Unlock()
+func newStorageService(client ifaces_gcloud_storage.StorageClient, projectID string) *StorageStorageService {
+	return &StorageStorageService{
+		client:         client,
+		projectID:      projectID,
+		refreshLimiter: rate.NewLimiter(rate.Every(bucketRefreshInterval), 1),
+	}
+}
 
-	if s.cache == nil {
-		buckets := s.client.Buckets(context.Background(), s.projectID)
-		cache := make(map[string]ifaces_gcloud_storage.BucketHandle)
-		for {
-			b, err := buckets.Next()
-			if errors.Is(err, iterator.Done) {
-				break
-			}
-			if err != nil {
-				return nil, fmt.Errorf("an error occurred finding bucket: %s; %w", bucket, err)
-			}
+func (s *StorageStorageService) cachedBucket(name string) (ifaces_gcloud_storage.BucketHandle, bool) {
+	s.bucketsMu.RLock()
+	defer s.bucketsMu.RUnlock()
 
-			if name, ok := b.Labels[tags.GetResourceNameKey(env.GetNitricStackID())]; ok {
-				cache[name] = s.client.Bucket(b.Name)
-			}
+	bucket, ok := s.buckets[name]
+	return bucket, ok
+}
+
+// getBucketByName returns the handle for a nitric bucket. A name missing from
+// the cache triggers a new listing, so buckets labeled after the first listing
+// are still found.
+func (s *StorageStorageService) getBucketByName(ctx context.Context, name string) (ifaces_gcloud_storage.BucketHandle, error) {
+	if bucket, ok := s.cachedBucket(name); ok {
+		return bucket, nil
+	}
+
+	refresh := s.refreshes.DoChan("buckets", func() (any, error) {
+		return nil, s.refreshBuckets(ctx)
+	})
+
+	select {
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	case result := <-refresh:
+		if result.Err != nil {
+			return nil, result.Err
 		}
-		s.cache = cache
 	}
 
-	if b, ok := s.cache[bucket]; ok {
-		return b, nil
+	if bucket, ok := s.cachedBucket(name); ok {
+		return bucket, nil
 	}
 
-	return nil, fmt.Errorf("bucket not found")
+	return nil, fmt.Errorf("%w: %s", errBucketNotFound, name)
+}
+
+// refreshBuckets replaces the bucket cache with a fresh listing, unless one ran
+// within the last bucketRefreshInterval, in which case it returns that listing's error.
+func (s *StorageStorageService) refreshBuckets(ctx context.Context) error {
+	if !s.refreshLimiter.Allow() {
+		s.bucketsMu.RLock()
+		defer s.bucketsMu.RUnlock()
+		return s.lastRefreshErr
+	}
+
+	// The listing is shared with other callers, so the first caller cancelling must not abort it.
+	listCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), bucketListTimeout)
+	defer cancel()
+
+	buckets, err := s.listStackBuckets(listCtx)
+
+	s.bucketsMu.Lock()
+	defer s.bucketsMu.Unlock()
+
+	s.lastRefreshErr = err
+	if err == nil {
+		s.buckets = buckets
+	}
+
+	return err
+}
+
+// listStackBuckets returns every bucket in the project that this stack deployed as a nitric bucket, keyed by nitric name.
+func (s *StorageStorageService) listStackBuckets(ctx context.Context) (map[string]ifaces_gcloud_storage.BucketHandle, error) {
+	stackID := env.GetNitricStackID()
+	nameKey := tags.GetResourceNameKey(stackID)
+	typeKey := tags.GetResourceTypeKey(stackID)
+
+	buckets := make(map[string]ifaces_gcloud_storage.BucketHandle)
+	iter := s.client.Buckets(ctx, s.projectID)
+	for {
+		attrs, err := iter.Next()
+		if errors.Is(err, iterator.Done) {
+			return buckets, nil
+		}
+		if err != nil {
+			return nil, fmt.Errorf("unable to list buckets: %w", err)
+		}
+
+		name, hasName := attrs.Labels[nameKey]
+		if hasName && attrs.Labels[typeKey] == string(resources.Bucket) {
+			buckets[name] = s.client.Bucket(attrs.Name)
+		}
+	}
+}
+
+// bucketLookupError converts an error from getBucketByName into a gRPC error with a matching status code.
+func bucketLookupError(newErr grpc_errors.ScopedErrorFactory, err error) error {
+	switch {
+	case errors.Is(err, errBucketNotFound):
+		return newErr(codes.NotFound, "unable to locate bucket", err)
+	case errors.Is(err, context.Canceled):
+		return newErr(codes.Canceled, "bucket lookup cancelled", err)
+	case errors.Is(err, context.DeadlineExceeded):
+		return newErr(codes.DeadlineExceeded, "timed out listing buckets", err)
+	case isPermissionDenied(err):
+		return newErr(codes.PermissionDenied, "unable to list buckets, does this service have storage.buckets.list permission?", err)
+	default:
+		return newErr(codes.Unavailable, "unable to list buckets", err)
+	}
 }
 
 // isPermissionDenied returns true if the given error is a Google API error with a StatusForbidden code
@@ -95,13 +197,9 @@ func isPermissionDenied(err error) bool {
 func (s *StorageStorageService) Read(ctx context.Context, req *storagePb.StorageReadRequest) (*storagePb.StorageReadResponse, error) {
 	newErr := grpc_errors.ErrorsWithScope("StorageStorageService.Read")
 
-	bucketHandle, err := s.getBucketByName(req.BucketName)
+	bucketHandle, err := s.getBucketByName(ctx, req.BucketName)
 	if err != nil {
-		return nil, newErr(
-			codes.NotFound,
-			"unable to locate bucket",
-			err,
-		)
+		return nil, bucketLookupError(newErr, err)
 	}
 
 	reader, err := bucketHandle.Object(req.Key).NewReader(ctx)
@@ -150,13 +248,9 @@ func (s *StorageStorageService) Read(ctx context.Context, req *storagePb.Storage
 func (s *StorageStorageService) Write(ctx context.Context, req *storagePb.StorageWriteRequest) (*storagePb.StorageWriteResponse, error) {
 	newErr := grpc_errors.ErrorsWithScope("StorageStorageService.Write")
 
-	bucketHandle, err := s.getBucketByName(req.BucketName)
+	bucketHandle, err := s.getBucketByName(ctx, req.BucketName)
 	if err != nil {
-		return nil, newErr(
-			codes.NotFound,
-			"unable to locate bucket",
-			err,
-		)
+		return nil, bucketLookupError(newErr, err)
 	}
 
 	writer := bucketHandle.Object(req.Key).NewWriter(ctx)
@@ -203,13 +297,9 @@ func (s *StorageStorageService) Write(ctx context.Context, req *storagePb.Storag
 func (s *StorageStorageService) Delete(ctx context.Context, req *storagePb.StorageDeleteRequest) (*storagePb.StorageDeleteResponse, error) {
 	newErr := grpc_errors.ErrorsWithScope("StorageStorageService.Delete")
 
-	bucketHandle, err := s.getBucketByName(req.BucketName)
+	bucketHandle, err := s.getBucketByName(ctx, req.BucketName)
 	if err != nil {
-		return nil, newErr(
-			codes.NotFound,
-			"unable to locate bucket",
-			err,
-		)
+		return nil, bucketLookupError(newErr, err)
 	}
 
 	if err := bucketHandle.Object(req.Key).Delete(ctx); err != nil {
@@ -238,13 +328,9 @@ func (s *StorageStorageService) Delete(ctx context.Context, req *storagePb.Stora
 func (s *StorageStorageService) PreSignUrl(ctx context.Context, req *storagePb.StoragePreSignUrlRequest) (*storagePb.StoragePreSignUrlResponse, error) {
 	newErr := grpc_errors.ErrorsWithScope("StorageStorageService.PreSignedUrl")
 
-	bucketHandle, err := s.getBucketByName(req.BucketName)
+	bucketHandle, err := s.getBucketByName(ctx, req.BucketName)
 	if err != nil {
-		return nil, newErr(
-			codes.NotFound,
-			"unable to locate bucket",
-			err,
-		)
+		return nil, bucketLookupError(newErr, err)
 	}
 
 	method := "GET"
@@ -275,13 +361,9 @@ func (s *StorageStorageService) PreSignUrl(ctx context.Context, req *storagePb.S
 func (s *StorageStorageService) ListBlobs(ctx context.Context, req *storagePb.StorageListBlobsRequest) (*storagePb.StorageListBlobsResponse, error) {
 	newErr := grpc_errors.ErrorsWithScope("StorageStorageService.ListFiles")
 
-	bucketHandle, err := s.getBucketByName(req.BucketName)
+	bucketHandle, err := s.getBucketByName(ctx, req.BucketName)
 	if err != nil {
-		return nil, newErr(
-			codes.NotFound,
-			"unable to locate bucket",
-			err,
-		)
+		return nil, bucketLookupError(newErr, err)
 	}
 
 	iter := bucketHandle.Objects(ctx, &storage.Query{
@@ -313,13 +395,9 @@ func (s *StorageStorageService) ListBlobs(ctx context.Context, req *storagePb.St
 func (s *StorageStorageService) Exists(ctx context.Context, req *storagePb.StorageExistsRequest) (*storagePb.StorageExistsResponse, error) {
 	newErr := grpc_errors.ErrorsWithScope("StorageStorageService.Exists")
 
-	bucketHandle, err := s.getBucketByName(req.BucketName)
+	bucketHandle, err := s.getBucketByName(ctx, req.BucketName)
 	if err != nil {
-		return nil, newErr(
-			codes.NotFound,
-			"unable to locate bucket",
-			err,
-		)
+		return nil, bucketLookupError(newErr, err)
 	}
 
 	_, err = bucketHandle.Object(req.Key).Attrs(ctx)
@@ -358,14 +436,9 @@ func New() (*StorageStorageService, error) {
 		return nil, fmt.Errorf("storage client error: %w", err)
 	}
 
-	return &StorageStorageService{
-		client:    ifaces_gcloud_storage.AdaptStorageClient(client),
-		projectID: credentials.ProjectID,
-	}, nil
+	return newStorageService(ifaces_gcloud_storage.AdaptStorageClient(client), credentials.ProjectID), nil
 }
 
 func NewWithClient(client ifaces_gcloud_storage.StorageClient) (*StorageStorageService, error) {
-	return &StorageStorageService{
-		client: client,
-	}, nil
+	return newStorageService(client, ""), nil
 }
