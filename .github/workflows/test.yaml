@@ -13,7 +13,7 @@ concurrency:
 
 env:
   GOPATH: /home/runner/go
-  GO_VERSION: 1.27.2
+  GO_VERSION: 1.27.5
   # Compiling the pulumi SDKs in parallel exhausts the runner's 16GB
   GOFLAGS: -p=2
 
