@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import { DocSearchModal, useDocSearchKeyboardEvents } from '@docsearch/react'
@@ -37,6 +37,7 @@ export function Search() {
   const router = useRouter()
   let [isOpen, setIsOpen] = useState(false)
   let [modifierKey, setModifierKey] = useState<string>()
+  const searchButtonRef = useRef<HTMLButtonElement>(null)
 
   const onOpen = useCallback(() => {
     setIsOpen(true)
@@ -46,7 +47,7 @@ export function Search() {
     setIsOpen(false)
   }, [setIsOpen])
 
-  useDocSearchKeyboardEvents({ isOpen, onOpen, onClose })
+  useDocSearchKeyboardEvents({ isOpen, onOpen, onClose, searchButtonRef })
 
   useEffect(() => {
     setModifierKey(
@@ -57,6 +58,7 @@ export function Search() {
   return (
     <>
       <button
+        ref={searchButtonRef}
         type="button"
         className="lg:w-92 group hidden h-6 w-6 items-center justify-center sm:justify-start md:h-auto md:w-52 md:flex-none md:rounded-lg md:py-1 md:pl-4 md:pr-3.5 md:text-sm md:ring-1 md:ring-zinc-200 md:hover:ring-zinc-300 dark:md:bg-zinc-800/70 dark:md:ring-inset dark:md:ring-white/5 dark:md:hover:bg-zinc-700/40 dark:md:hover:ring-zinc-500 lg:flex"
         onClick={onOpen}
