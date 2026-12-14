@@ -78,7 +78,7 @@ function attribute(html, pattern) {
 }
 
 const files = (await listHtmlFiles(APP_DIR)).filter(
-  (file) => !file.includes('_not-found'),
+  (file) => !file.includes('_not-found') && !file.includes('_global-error'),
 )
 const pages = new Map()
 for (const file of files) {

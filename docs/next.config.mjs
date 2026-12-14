@@ -11,10 +11,9 @@ const withMDX = nextMDX({
 const nextConfig = {
   basePath: '/docs',
   pageExtensions: ['js', 'jsx', 'ts', 'tsx', 'mdx'],
+  agentRules: false,
   experimental: {
-    outputFileTracingIncludes: {
-      '/**/*': ['./src/app/**/*.mdx'],
-    },
+    agentUpgrade: false,
     scrollRestoration: true,
   },
   images: {

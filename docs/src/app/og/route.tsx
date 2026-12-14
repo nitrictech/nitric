@@ -1,4 +1,3 @@
-import { BASE_URL } from '@/lib/constants'
 import { ImageResponse } from 'next/og'
 import { NextRequest } from 'next/server'
 
@@ -12,6 +11,10 @@ const size = {
 const font = fetch(new URL('../../assets/Sora-Bold.ttf', import.meta.url)).then(
   (res) => res.arrayBuffer(),
 )
+
+const background = fetch(
+  new URL('../../../public/images/open_graph.png', import.meta.url),
+).then((res) => res.arrayBuffer())
 
 // Image generation
 export async function GET(req: NextRequest) {
@@ -51,7 +54,11 @@ export async function GET(req: NextRequest) {
           }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img alt="Nitric" src={`${BASE_URL}/docs/images/open_graph.png`} />
+          <img
+            alt="Nitric"
+            // @ts-expect-error ImageResponse accepts image data as the source
+            src={await background}
+          />
         </div>
         <div
           style={{
