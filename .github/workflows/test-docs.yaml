@@ -34,6 +34,8 @@ jobs:
           CYPRESS_INSTALL_BINARY: 0
       - name: Run format linting
         run: yarn format:check
+      - name: Run ESLint
+        run: yarn lint
       - name: Run spellcheck test
         run: yarn test:spellcheck
       - name: Restore Next.js build cache

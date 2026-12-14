@@ -12,9 +12,6 @@ const nextConfig = {
   basePath: '/docs',
   pageExtensions: ['js', 'jsx', 'ts', 'tsx', 'mdx'],
   agentRules: false,
-  outputFileTracingIncludes: {
-    '/**/*': ['./src/app/**/*.mdx'],
-  },
   experimental: {
     agentUpgrade: false,
     scrollRestoration: true,
