@@ -11,7 +11,7 @@ if (!isCI) {
 module.exports = {
   cacheDirectory: '/vercel/.cache/puppeteer',
   executablePath:
-    '/vercel/.cache/puppeteer/chrome/linux-131.0.6778.204/chrome-linux64/chrome',
+    '/vercel/.cache/puppeteer/chrome/linux-159.0.8154.59/chrome-linux64/chrome',
   chrome: {
     skipDownload: true,
   },
