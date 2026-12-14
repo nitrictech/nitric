@@ -120,7 +120,7 @@ func (n *NitricAzureTerraformProvider) NewCdn(tfstack cdktf.TerraformStack) erro
 		uploadedFiles = cdktf.Token_AsStringMap(cdktf.Fn_Merge(&allCdnPurgeMaps), nil)
 	}
 
-	enableApiRewrites := len(n.Apis) > 0
+	enableApiRewrites := len(n.Apis) > 0 && !n.AzureConfig.CdnDomain.DisableApiRoute
 
 	afdCDN := cdn.NewCdn(tfstack, jsii.String("cdn"), &cdn.CdnConfig{
 		StackId:               n.Stack.StackIdOutput(),

@@ -46,13 +46,15 @@ func (a *NitricAwsTerraformProvider) NewCdn(tfstack cdktf.TerraformStack) (cdn.C
 	var err error
 	apiGateways := make(map[string]ApiGateway)
 
-	sortedApiKeys := lo.Keys(a.Apis)
-	slices.Sort(sortedApiKeys)
+	if !a.AwsConfig.Cdn.DisableApiRoute {
+		sortedApiKeys := lo.Keys(a.Apis)
+		slices.Sort(sortedApiKeys)
 
-	for _, apiName := range sortedApiKeys {
-		api := a.Apis[apiName]
-		apiGateways[apiName] = ApiGateway{
-			GatewayURL: api.EndpointOutput(),
+		for _, apiName := range sortedApiKeys {
+			api := a.Apis[apiName]
+			apiGateways[apiName] = ApiGateway{
+				GatewayURL: api.EndpointOutput(),
+			}
 		}
 	}
 

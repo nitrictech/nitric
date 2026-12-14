@@ -82,3 +82,54 @@ func TestConfigFromAttributes_ResourceResolver(t *testing.T) {
 		})
 	}
 }
+
+func TestConfigFromAttributes_CdnDisableApiRoute(t *testing.T) {
+	tests := []struct {
+		name       string
+		attrs      map[string]interface{}
+		wantDomain string
+		wantValue  bool
+	}{
+		{
+			name:      "defaults to false when cdn is not specified",
+			attrs:     map[string]interface{}{},
+			wantValue: false,
+		},
+		{
+			name: "defaults to false when not set",
+			attrs: map[string]interface{}{
+				"cdn": map[string]interface{}{"domain": "cdn.example.com"},
+			},
+			wantDomain: "cdn.example.com",
+			wantValue:  false,
+		},
+		{
+			name: "can be enabled",
+			attrs: map[string]interface{}{
+				"cdn": map[string]interface{}{
+					"domain":            "cdn.example.com",
+					"disable-api-route": true,
+				},
+			},
+			wantDomain: "cdn.example.com",
+			wantValue:  true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg, err := ConfigFromAttributes(tt.attrs)
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+
+			if cfg.Cdn.Domain != tt.wantDomain {
+				t.Errorf("Cdn.Domain = %q, want %q", cfg.Cdn.Domain, tt.wantDomain)
+			}
+
+			if cfg.Cdn.DisableApiRoute != tt.wantValue {
+				t.Errorf("Cdn.DisableApiRoute = %v, want %v", cfg.Cdn.DisableApiRoute, tt.wantValue)
+			}
+		})
+	}
+}

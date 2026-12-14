@@ -286,24 +286,26 @@ func (a *NitricAwsPulumiProvider) deployCloudfrontDistribution(ctx *pulumi.Conte
 	// We conventionally route to nitric resources from this distribution to create a single entry point
 	// for the entire stack. e.g. /api/main/* will route to a nitric api named "main"
 	// Or /ws/socket/* will route to a nitric websocket named "socket"
-	apiRewriteFun, err := cloudfront.NewFunction(ctx, "api-url-rewrite-function", &cloudfront.FunctionArgs{
-		Comment: pulumi.String("Rewrite API URLs routed to nitric services"),
-		Code:    embeds.GetApiUrlRewriteFunction(),
-		Runtime: pulumi.String("cloudfront-js-1.0"),
-	})
-	if err != nil {
-		return err
-	}
+	if !a.AwsConfig.Cdn.DisableApiRoute {
+		apiRewriteFun, err := cloudfront.NewFunction(ctx, "api-url-rewrite-function", &cloudfront.FunctionArgs{
+			Comment: pulumi.String("Rewrite API URLs routed to nitric services"),
+			Code:    embeds.GetApiUrlRewriteFunction(),
+			Runtime: pulumi.String("cloudfront-js-1.0"),
+		})
+		if err != nil {
+			return err
+		}
 
-	sortedApiKeys := lo.Keys(a.Apis)
-	slices.Sort(sortedApiKeys)
+		sortedApiKeys := lo.Keys(a.Apis)
+		slices.Sort(sortedApiKeys)
 
-	// For each API forward to the appropriate API gateway
-	for _, name := range sortedApiKeys {
-		routeConfig := createAPIRoutingConfig(name, a.Apis[name], apiRewriteFun)
+		// For each API forward to the appropriate API gateway
+		for _, name := range sortedApiKeys {
+			routeConfig := createAPIRoutingConfig(name, a.Apis[name], apiRewriteFun)
 
-		origins = append(origins, routeConfig.Origins)
-		orderedCacheBehaviors = append(orderedCacheBehaviors, routeConfig.OrderedCacheBehaviors)
+			origins = append(origins, routeConfig.Origins)
+			orderedCacheBehaviors = append(orderedCacheBehaviors, routeConfig.OrderedCacheBehaviors)
+		}
 	}
 
 	wsRewriteFun, err := cloudfront.NewFunction(ctx, "ws-url-rewrite-function", &cloudfront.FunctionArgs{
