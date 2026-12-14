@@ -4,7 +4,7 @@ dictionaries:
   - dictionary.txt
 quiet: true
 language: en-US
-frontmatter-keys:
+frontmatterKeys:
   - description
   - title_seo
 plugins:

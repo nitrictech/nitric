@@ -88,6 +88,7 @@
     "zustand": "^4.3.2"
   },
   "devDependencies": {
+    "axe-core": "4.10.2",
     "cypress": "15.21.2",
     "cypress-axe": "1.7.0",
     "eslint": "^8.56.0",
