@@ -2,6 +2,8 @@ import { allDocuments } from '@/content'
 import staticPaths from '@/assets/sitemap.json'
 import { BASE_URL } from '@/lib/constants'
 
+export const dynamic = 'force-static'
+
 const URL = `${BASE_URL}/docs`
 
 interface SitemapItem {

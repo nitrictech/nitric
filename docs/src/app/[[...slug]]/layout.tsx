@@ -8,13 +8,11 @@ import { GitHubIcon } from '@/components/icons/GitHubIcon'
 import Breadcrumbs from '@/components/Breadcrumbs'
 import { Code } from '@/components/mdx'
 
-export default function DocLayout({
+export default async function DocLayout({
   children,
-  params,
-}: {
-  children: React.ReactNode
-  params: { slug: string[] }
-}) {
+  params: paramsPromise,
+}: LayoutProps<'/[[...slug]]'>) {
+  const params = await paramsPromise
   const slug = params.slug ? decodeURI(params.slug.join('/')) : ''
   const doc = allDocuments.find((p) => p.slug === slug)
 

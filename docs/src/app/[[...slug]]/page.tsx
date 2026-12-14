@@ -7,11 +7,10 @@ import { getNavInfo } from '@/lib/getNavInfo'
 import { title } from 'radash'
 import { OpenGraph } from 'next/dist/lib/metadata/types/opengraph-types'
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { slug: string[] }
-}): Promise<Metadata | undefined> {
+export async function generateMetadata(
+  props: PageProps<'/[[...slug]]'>,
+): Promise<Metadata | undefined> {
+  const params = await props.params
   const slug = params.slug ? decodeURI(params.slug.join('/')) : ''
   const doc = allDocuments.find((p) => p.slug === slug)
 
@@ -89,7 +88,8 @@ export const generateStaticParams = async () => {
   }))
 }
 
-export default function Page({ params }: { params: { slug: string[] } }) {
+export default async function Page(props: PageProps<'/[[...slug]]'>) {
+  const params = await props.params
   const slug = params.slug ? decodeURI(params.slug.join('/')) : ''
 
   const doc = allDocuments.find((p) => p.slug === slug)
