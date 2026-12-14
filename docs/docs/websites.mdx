@@ -186,6 +186,8 @@ https://<your-cdn-endpoint>/ws/<your-websocket>
 Both API and websocket route rewrites are **only enabled if you have at least one website defined** in your project.  
 We are exploring options to allow enabling these routes **without requiring a website** in the future.
 
+The `/api` route can be turned off by setting `disable-api-route: true` under `cdn` in your stack file. Your APIs are still deployed and can be reached at their own URLs.
+
 ### Why This Approach?
 
 By serving your API and websocket routes under the same domain as your website, you avoid **CORS issues** and can use **relative paths** to access your routes directly from your frontend code.

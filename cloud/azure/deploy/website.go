@@ -514,7 +514,7 @@ func (p *NitricAzurePulumiProvider) deployCDN(ctx *pulumi.Context) error {
 	}
 
 	// Create a rule set for the CDN endpoint if there are APIs
-	if len(p.Apis) > 0 {
+	if len(p.Apis) > 0 && !p.AzureConfig.CdnDomain.DisableApiRoute {
 		ruleSetName := ResourceName(ctx, "apis", FrontDoorRuleSetRT)
 
 		ruleSet, err := cdn.NewRuleSet(ctx, ResourceName(ctx, ruleSetName, FrontDoorRuleSetRT), &cdn.RuleSetArgs{

@@ -59,8 +59,13 @@ func (a *NitricGcpPulumiProvider) deployEntrypoint(ctx *pulumi.Context) error {
 
 	pathRules := compute.URLMapPathMatcherPathRuleArray{}
 
+	apiGateways := a.ApiGateways
+	if a.GcpConfig.CdnDomain.DisableApiRoute {
+		apiGateways = nil
+	}
+
 	// Add deployed API gateways to the URLMap
-	for apiName, api := range a.ApiGateways {
+	for apiName, api := range apiGateways {
 		neg, err := compute.NewRegionNetworkEndpointGroup(ctx, fmt.Sprintf("%s-apigw-neg", apiName), &compute.RegionNetworkEndpointGroupArgs{
 			NetworkEndpointType: pulumi.String("SERVERLESS"),
 			Region:              api.Region,

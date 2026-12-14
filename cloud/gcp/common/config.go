@@ -69,6 +69,8 @@ type CdnDomainConfig struct {
 	DefaultTtl *int `mapstructure:"default-ttl"`
 	// If true, CDN cache invalidation will not be run on deployment
 	SkipCacheInvalidation bool `mapstructure:"skip-cache-invalidation"`
+	// If true, APIs will not be routed under /api on the CDN
+	DisableApiRoute bool `mapstructure:"disable-api-route"`
 }
 
 type GcpConfig struct {

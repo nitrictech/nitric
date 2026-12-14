@@ -39,6 +39,7 @@ type AwsApiConfig struct {
 type AwsCdnConfig struct {
 	Domain                string
 	SkipCacheInvalidation bool `mapstructure:"skip-cache-invalidation"`
+	DisableApiRoute       bool `mapstructure:"disable-api-route"`
 }
 
 type AwsImports struct {
@@ -123,6 +124,7 @@ var defaultAuroraRdsClusterConfig = &AuroraRdsClusterConfig{
 var defaultCdnConfig = &AwsCdnConfig{
 	Domain:                "",
 	SkipCacheInvalidation: false,
+	DisableApiRoute:       false,
 }
 
 var defaultAwsConfigItem = AwsConfigItem{

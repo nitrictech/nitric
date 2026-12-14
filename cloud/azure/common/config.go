@@ -47,6 +47,8 @@ type CdnDomainConfig struct {
 	DomainName string `mapstructure:"domain-name"`
 	// If true, CDN cache invalidation will not be run on deployment
 	SkipCacheInvalidation bool `mapstructure:"skip-cache-invalidation"`
+	// If true, APIs will not be routed under /api on the CDN
+	DisableApiRoute bool `mapstructure:"disable-api-route"`
 }
 
 type AzureConfig struct {

@@ -67,11 +67,13 @@ func (a *NitricGcpTerraformProvider) deployEntrypoint(stack cdktf.TerraformStack
 		SkipCacheInvalidation: jsii.Bool(a.GcpConfig.CdnDomain.SkipCacheInvalidation),
 	}
 
-	for name, api := range a.Apis {
-		apis[name] = ApiInput{
-			Region:      api.RegionOutput(),
-			GatewayId:   api.GatewayIdOutput(),
-			DefaultHost: api.DefaultHostOutput(),
+	if !a.GcpConfig.CdnDomain.DisableApiRoute {
+		for name, api := range a.Apis {
+			apis[name] = ApiInput{
+				Region:      api.RegionOutput(),
+				GatewayId:   api.GatewayIdOutput(),
+				DefaultHost: api.DefaultHostOutput(),
+			}
 		}
 	}
 
