@@ -1,6 +1,4 @@
-import { renderMermaid } from '@mermaid-js/mermaid-cli'
 import { fromHtmlIsomorphic } from 'hast-util-from-html-isomorphic'
-import puppeteer from 'puppeteer'
 import { visit } from 'unist-util-visit'
 
 /**
@@ -20,6 +18,12 @@ export function remarkMermaid(renderOptions) {
       if (node.lang === 'mermaid') diagrams.push({ node, index, parent })
     })
     if (diagrams.length === 0) return
+
+    // Imported here rather than at the top: diagram pages are prerendered at
+    // build time, and the server's traced dependencies don't include the
+    // packages mermaid-cli resolves at runtime, so other pages must not load it.
+    const { renderMermaid } = await import('@mermaid-js/mermaid-cli')
+    const { default: puppeteer } = await import('puppeteer')
 
     // Vercel builds run as root, where Chrome refuses to start sandboxed.
     const browser = await puppeteer.launch({ args: ['--no-sandbox'] })
