@@ -35,7 +35,7 @@ const GuideFilterCheckbox: React.FC<GuideFilterCheckboxProps> = ({ tag }) => {
       />
       <label
         htmlFor={dash(tag)}
-        className="cursor-pointer text-base font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+        className="cursor-pointer text-base leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
       >
         {tag}
       </label>

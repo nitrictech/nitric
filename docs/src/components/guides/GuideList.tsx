@@ -79,7 +79,7 @@ const GuideList: React.FC<Props> = ({ className, allGuides }) => {
             Email
           </Label>
           <Input
-            className="w-full bg-white/5 text-xs font-medium ring-1 ring-inset ring-zinc-300/10 hover:bg-white/7.5 dark:bg-white/2.5 dark:text-zinc-400 dark:hover:bg-white/5"
+            className="w-full bg-white/5 text-xs font-medium ring-1 ring-zinc-300/10 ring-inset hover:bg-white/7.5 dark:bg-white/2.5 dark:text-zinc-400 dark:hover:bg-white/5"
             type="search"
             id="search-guides"
             value={query}
@@ -96,7 +96,7 @@ const GuideList: React.FC<Props> = ({ className, allGuides }) => {
         >
           <SelectTrigger
             aria-label="Sort options"
-            className="w-full bg-white/5 text-xs font-medium ring-1 ring-inset ring-zinc-300/10 hover:bg-white/7.5 dark:bg-white/2.5 dark:text-zinc-400 dark:hover:bg-white/5 sm:flex sm:max-w-52"
+            className="w-full bg-white/5 text-xs font-medium ring-1 ring-zinc-300/10 ring-inset hover:bg-white/7.5 sm:flex sm:max-w-52 dark:bg-white/2.5 dark:text-zinc-400 dark:hover:bg-white/5"
           >
             <SelectValue />
           </SelectTrigger>

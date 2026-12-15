@@ -32,7 +32,7 @@ export default async function DocLayout({
   )
 
   return (
-    <article className="mx-auto flex h-full max-w-7xl flex-col gap-y-10 px-4 pb-10 pt-16">
+    <article className="mx-auto flex h-full max-w-7xl flex-col gap-y-10 px-4 pt-16 pb-10">
       <div className="relative grid grid-cols-1 gap-10 md:grid-cols-12">
         <div className="col-span-8 w-full flex-auto space-y-20 xl:col-span-9">
           <div>

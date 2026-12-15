@@ -11,7 +11,7 @@ interface Props {
 
 const GuidePage: React.FC<Props> = ({ allTags }) => {
   return (
-    <div className="gap-x-4 lg:grid lg:grid-cols-[280px,1fr]">
+    <div className="gap-x-4 lg:grid lg:grid-cols-[280px_1fr]">
       <div className="hidden border-r pb-10 lg:block">
         <aside
           aria-label="Sidebar"

@@ -48,7 +48,7 @@ const FeedbackForm = forwardRef<
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
         Was this page helpful?
       </p>
-      <div className="group grid h-8 grid-cols-[1fr,1px,1fr] overflow-hidden rounded-full border border-zinc-900/10 dark:border-white/10">
+      <div className="group grid h-8 grid-cols-[1fr_1px_1fr] overflow-hidden rounded-full border border-zinc-900/10 dark:border-white/10">
         <FeedbackButton data-response="yes">Yes</FeedbackButton>
         <div className="bg-zinc-900/10 dark:bg-white/10" />
         <FeedbackButton data-response="no">No</FeedbackButton>
@@ -70,7 +70,7 @@ const FeedbackThanks = forwardRef<
         'absolute inset-0 flex justify-center md:justify-start',
       )}
     >
-      <div className="flex items-center gap-3 rounded-full bg-emerald-50/50 py-1 pl-1.5 pr-3 text-sm text-emerald-900 ring-1 ring-inset ring-emerald-500/20 dark:bg-emerald-500/5 dark:text-emerald-200 dark:ring-emerald-500/30">
+      <div className="flex items-center gap-3 rounded-full bg-emerald-50/50 py-1 pr-3 pl-1.5 text-sm text-emerald-900 ring-1 ring-emerald-500/20 ring-inset dark:bg-emerald-500/5 dark:text-emerald-200 dark:ring-emerald-500/30">
         <CheckIcon className="h-5 w-5 flex-none fill-emerald-500 stroke-white dark:fill-emerald-200/20 dark:stroke-emerald-200" />
         Thanks for your feedback!
       </div>
@@ -94,12 +94,12 @@ export function Feedback() {
     <div className="relative h-8">
       <Transition show={!submitted}>
         <FeedbackForm
-          className="duration-300 data-[leave]:pointer-events-none data-[closed]:opacity-0"
+          className="duration-300 data-closed:opacity-0 data-leave:pointer-events-none"
           onSubmit={onSubmit}
         />
       </Transition>
       <Transition show={submitted}>
-        <FeedbackThanks className="delay-150 duration-300 data-[closed]:opacity-0" />
+        <FeedbackThanks className="delay-150 duration-300 data-closed:opacity-0" />
       </Transition>
     </div>
   )

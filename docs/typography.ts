@@ -1,6 +1,6 @@
-import { type PluginUtils } from 'tailwindcss/types/config'
+type ThemeFn = (path: string) => any
 
-export default function typographyStyles({ theme }: PluginUtils) {
+export default function typographyStyles({ theme }: { theme: ThemeFn }) {
   return {
     DEFAULT: {
       css: {
@@ -140,11 +140,11 @@ export default function typographyStyles({ theme }: PluginUtils) {
           maxWidth: 'none',
           marginLeft: `calc(-1 * ${theme('spacing.4')})`,
           marginRight: `calc(-1 * ${theme('spacing.4')})`,
-          '@screen sm': {
+          [`@media (min-width: ${theme('screens.sm')})`]: {
             marginLeft: `calc(-1 * ${theme('spacing.6')})`,
             marginRight: `calc(-1 * ${theme('spacing.6')})`,
           },
-          '@screen lg': {
+          [`@media (min-width: ${theme('screens.lg')})`]: {
             marginLeft: `calc(-1 * ${theme('spacing.8')})`,
             marginRight: `calc(-1 * ${theme('spacing.8')})`,
           },
@@ -256,7 +256,7 @@ export default function typographyStyles({ theme }: PluginUtils) {
           paddingLeft: theme('padding[1.5]'),
           boxShadow: 'inset 0 0 0 1px var(--tw-prose-code-ring)',
           backgroundColor: 'var(--tw-prose-code-bg)',
-          fontSize: theme('fontSize.2xs'),
+          fontSize: theme('fontSize.2xs')[0],
         },
         ':is(a, h1, h2, h3, blockquote, thead th) code': {
           color: 'inherit',

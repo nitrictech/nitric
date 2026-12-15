@@ -26,7 +26,7 @@ const GuidesFeatured: React.FC = ({ take = 3 }: { take?: number }) => {
         {featuredGuides.map((guide) => (
           <article
             key={guide.slug}
-            className="group relative isolate flex flex-col justify-end overflow-hidden rounded-lg bg-zinc-900 px-8 pb-8 pt-60"
+            className="group relative isolate flex flex-col justify-end overflow-hidden rounded-lg bg-zinc-900 px-8 pt-60 pb-8"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -58,11 +58,11 @@ const GuidesFeatured: React.FC = ({ take = 3 }: { take?: number }) => {
               sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
               className="absolute inset-0 -z-10 h-full object-contain"
             />
-            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-primary-400/60 via-secondary-400/30 to-primary-500/40 dark:from-primary-800/60 dark:via-secondary-800/20 dark:to-primary-900/50" />
-            <div className="absolute inset-0 -z-10 rounded-2xl ring-1 ring-inset ring-primary-500/10 dark:ring-primary-900/10" />
+            <div className="absolute inset-0 -z-10 bg-linear-to-t from-primary-400/60 via-secondary-400/30 to-primary-500/40 dark:from-primary-800/60 dark:via-secondary-800/20 dark:to-primary-900/50" />
+            <div className="absolute inset-0 -z-10 rounded-2xl ring-1 ring-primary-500/10 ring-inset dark:ring-primary-900/10" />
             <time
               dateTime={guide.published_at}
-              className="absolute left-0 top-0 m-4 text-2xs text-zinc-300 dark:text-muted-foreground"
+              className="absolute top-0 left-0 m-4 text-2xs text-zinc-300 dark:text-muted-foreground"
             >
               {new Date(guide.published_at).toLocaleDateString('en-US', {
                 month: 'short',
@@ -80,7 +80,7 @@ const GuidesFeatured: React.FC = ({ take = 3 }: { take?: number }) => {
             </p>
             <ArrowUpRightIcon
               aria-hidden="true"
-              className="pointer-events-none absolute right-0 top-0 m-4 size-6 text-white transition-transform group-hover:-translate-y-1 group-hover:translate-x-1 dark:text-primary-light/70"
+              className="pointer-events-none absolute top-0 right-0 m-4 size-6 text-white transition-transform group-hover:translate-x-1 group-hover:-translate-y-1 dark:text-primary-light/70"
             />
           </article>
         ))}

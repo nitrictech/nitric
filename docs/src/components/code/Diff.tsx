@@ -9,7 +9,7 @@ export const diff: AnnotationHandler = {
   },
   Line: ({ annotation, ...props }) => (
     <>
-      <div className="box-content min-w-[1ch] select-none pl-2 opacity-70">
+      <div className="box-content min-w-[1ch] pl-2 opacity-70 select-none">
         {annotation?.query}
       </div>
       <InnerLine merge={props} />

@@ -26,7 +26,7 @@ export const remarkPlugins = [
         themeVariables: {
           background: 'white',
           primaryColor: '#F9F3FF',
-          primaryBorderColor: 'var(--secondary-300)',
+          primaryBorderColor: 'var(--color-secondary-300)',
           lineColor: '#000000',
           secondaryColor: '#ffffff',
           tertiaryColor: '#0000ff',

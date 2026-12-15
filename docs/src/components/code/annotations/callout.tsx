@@ -24,11 +24,11 @@ export const callout: AnnotationHandler = {
             minWidth: `${column + 4}ch`,
             boxShadow: 'inset 0 1px 0 0 #ffffff0d',
           }}
-          className="relative -ml-[1ch] mt-1 w-fit whitespace-break-spaces rounded-md border bg-zinc-700 px-2 text-zinc-200"
+          className="relative mt-1 ml-[-1ch] w-fit rounded-md border bg-zinc-700 px-2 whitespace-break-spaces text-zinc-200"
         >
           <div
             style={{ left: `${column}ch` }}
-            className="absolute -top-[0px] size-2 -translate-y-1/2 rotate-45 border-l-4 border-t-4 border-zinc-700"
+            className="absolute top-0 size-2 -translate-y-1/2 rotate-45 border-t-4 border-l-4 border-zinc-700"
           />
           {annotation.query}
         </div>
