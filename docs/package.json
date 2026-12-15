@@ -46,14 +46,14 @@
     "@radix-ui/react-slot": "^1.1.0",
     "@radix-ui/react-tabs": "^1.1.0",
     "@sindresorhus/slugify": "^2.1.1",
-    "@tailwindcss/typography": "^0.5.10",
+    "@tailwindcss/postcss": "4.3.5",
+    "@tailwindcss/typography": "0.5.20",
     "@types/mdx": "^2.0.8",
     "@types/node": "^20.10.8",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@types/react-highlight-words": "^0.16.4",
     "acorn": "^8.8.1",
-    "autoprefixer": "^10.4.7",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",
     "codehike": "^1.0.2",
@@ -81,8 +81,8 @@
     "remark-mdx": "^3.0.0",
     "simple-functional-loader": "^1.2.1",
     "slugify": "^1.6.6",
-    "tailwind-merge": "^2.5.2",
-    "tailwindcss": "^3.4.1",
+    "tailwind-merge": "3.7.3",
+    "tailwindcss": "4.3.5",
     "tailwindcss-animate": "^1.0.7",
     "typescript": "^5.3.3",
     "unist-util-filter": "^5.0.1",
@@ -99,7 +99,7 @@
     "husky": "^9.1.6",
     "lint-staged": "^15.2.10",
     "prettier": "^3.3.2",
-    "prettier-plugin-tailwindcss": "^0.6.5",
+    "prettier-plugin-tailwindcss": "0.7.4",
     "remark-frontmatter": "^5.0.0",
     "spellchecker-cli": "7.0.7"
   },
@@ -107,6 +107,7 @@
   "resolutions": {
     "form-data": "^4.0.4",
     "toml": "5.0.1",
-    "uuid": "11.1.1"
+    "uuid": "11.1.1",
+    "@tailwindcss/typography/postcss-selector-parser": "6.1.6"
   }
 }

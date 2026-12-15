@@ -41,7 +41,7 @@ export const Tabs: React.FC<TabProps> = ({
       onValueChange={syncKey ? (value) => set(syncKey, value) : onValueChange}
       ref={ref}
     >
-      <TabsList className="relative mx-0 mb-2 mt-auto h-12 w-full rounded-b-none bg-transparent p-0">
+      <TabsList className="relative mx-0 mt-auto mb-2 h-12 w-full rounded-b-none bg-transparent p-0">
         {tabs.map((tab) => (
           <TabsTrigger
             value={removeSpaces(tab.props.label)}

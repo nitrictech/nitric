@@ -51,13 +51,13 @@ const CollapsibleNavItem: React.FC<Props> = ({ group, className }) => {
     <Collapsible
       open={isOpen}
       onOpenChange={setIsOpen}
-      className={cn('group/nav-collapse space-y-2 pl-2', className)}
+      className={cn('group/nav-collapse pl-2', className)}
     >
       <CollapsibleTrigger asChild aria-controls={navItemId}>
         <Button
           variant="link"
           className={cn(
-            'flex w-full justify-between gap-2 py-1 pl-0 pr-3 text-sm transition hover:no-underline',
+            'flex w-full justify-between gap-2 py-1 pr-3 pl-0 text-sm transition hover:no-underline',
             isOpen
               ? 'text-zinc-900 dark:text-white'
               : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white',
@@ -94,7 +94,7 @@ const CollapsibleNavItem: React.FC<Props> = ({ group, className }) => {
                 <div
                   aria-hidden="true"
                   className={cn(
-                    'absolute bottom-0 left-2 top-0 w-[1px]',
+                    'absolute top-0 bottom-0 left-2 w-px',
                     'bg-zinc-300 dark:bg-zinc-700',
                   )}
                 />{' '}

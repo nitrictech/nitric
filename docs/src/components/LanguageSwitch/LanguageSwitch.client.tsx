@@ -28,7 +28,7 @@ export const LanguageSwitchClient = () => {
         <li
           key={name}
           className={cn(
-            'cursor-pointer transition-all hover:grayscale-[50%]',
+            'cursor-pointer transition-all hover:grayscale-50',
             !selectedLangs.includes(name) ? 'grayscale' : '',
           )}
         >

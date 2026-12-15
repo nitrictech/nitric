@@ -1,3 +1,5 @@
+@reference './tailwind.css';
+
 svg[id^='mermaid-svg-'] .nodeLabel,
 svg[id^='mermaid-svg-'] .edgeLabel,
 svg[id^='mermaid-svg-'] tspan {

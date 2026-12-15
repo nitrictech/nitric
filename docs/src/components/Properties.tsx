@@ -18,7 +18,7 @@ export function Properties({
   const content = (
     <ul
       role="list"
-      className="m-0 max-w-[calc(theme(maxWidth.lg)-theme(spacing.8))] list-none divide-y divide-zinc-900/5 p-0 dark:divide-white/5"
+      className="m-0 max-w-[calc(var(--container-lg)-(--spacing(8)))] list-none divide-y divide-zinc-900/5 p-0 dark:divide-white/5"
     >
       {children}
     </ul>
@@ -79,7 +79,7 @@ export function Property({ name, type, children, required }: PropertyProps) {
           {type}
         </dd>
         <dt className="sr-only">Description</dt>
-        <dd className="w-full flex-none [&>:first-child]:mt-0 [&>:last-child]:mb-0">
+        <dd className="w-full flex-none *:first:mt-0 *:last:mb-0">
           {children}
         </dd>
       </dl>

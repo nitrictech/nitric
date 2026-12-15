@@ -1,14 +1,230 @@
 @import './docsearch.css';
 @import './codeTheme.css';
-/* primary and secondary are defined in tailwind.config */
 
 /* use this vscode extension to see the hsl colors in the editor: https://marketplace.visualstudio.com/items?itemName=meouwu.css-var-color-decorator */
+
+@import 'tailwindcss' source(none);
+
+@source '../**/*.{js,mjs,jsx,ts,tsx,md,mdx}';
+@source '../../docs/**/*.{md,mdx}';
+
+@plugin '@tailwindcss/typography';
+@plugin 'tailwindcss-animate';
+
+/* prose styles; see typography.ts */
+@config '../../tailwind.config.mts';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --text-*: initial;
+  --text-2xs: 0.75rem;
+  --text-2xs--line-height: 1.25rem;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.5rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.5rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.75rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 2.25rem;
+  --text-4xl: 2.25rem;
+  --text-4xl--line-height: 2.5rem;
+  --text-5xl: 3rem;
+  --text-5xl--line-height: 1;
+  --text-6xl: 3.75rem;
+  --text-6xl--line-height: 1;
+  --text-7xl: 4.5rem;
+  --text-7xl--line-height: 1;
+  --text-8xl: 6rem;
+  --text-8xl--line-height: 1;
+  --text-9xl: 8rem;
+  --text-9xl--line-height: 1;
+
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-sora);
+  --font-mono: var(--font-jetbrains-mono), ui-monospace;
+
+  --shadow-glow: 0 0 4px rgb(0 0 0 / 0.1);
+
+  --container-lg: 33rem;
+  --container-2xl: 40rem;
+  --container-3xl: 50rem;
+  --container-5xl: 66rem;
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-foreground-light: var(--foreground-light);
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  --color-code: hsl(var(--code));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+
+  --color-primary-50: #f3f4ff;
+  --color-primary-100: #dde0fe;
+  --color-primary-200: #b1b8fc;
+  --color-primary-300: #8490fa;
+  --color-primary-400: #5868f9;
+  --color-primary-500: #2c40f7;
+  --color-primary-600: #0718b6;
+  --color-primary-700: #0718b6;
+  --color-primary-800: #030c59;
+  --color-primary-900: #010319;
+  --color-primary: #2c40f7;
+  --color-primary-light: #8490fa;
+  --color-primary-dark: #0718b6;
+  --color-primary-foreground: hsl(var(--primary-foreground));
+
+  --color-secondary-50: #f9f3ff;
+  --color-secondary-100: #efddfe;
+  --color-secondary-200: #dbb1fc;
+  --color-secondary-300: #c27afa;
+  --color-secondary-400: #b258f9;
+  --color-secondary-500: #9e2cf7;
+  --color-secondary-600: #6907b6;
+  --color-secondary-700: #580699;
+  --color-secondary-800: #330359;
+  --color-secondary-900: #0e0119;
+  --color-secondary: #9e2cf7;
+  --color-secondary-light: #c27afa;
+  --color-secondary-dark: #580699;
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-chart-1: hsl(var(--chart-1));
+  --color-chart-2: hsl(var(--chart-2));
+  --color-chart-3: hsl(var(--chart-3));
+  --color-chart-4: hsl(var(--chart-4));
+  --color-chart-5: hsl(var(--chart-5));
+
+  --color-blue-50: #f3f4ff;
+  --color-blue-100: #dde0fe;
+  --color-blue-200: #b1b8fc;
+  --color-blue-300: #8490fa;
+  --color-blue-400: #5868f9;
+  --color-blue-500: #2c40f7;
+  --color-blue-600: #0718b6;
+  --color-blue-700: #0718b6;
+  --color-blue-800: #030c59;
+  --color-blue-900: #010319;
+  --color-blue: #2c40f7;
+
+  --color-purple-50: #f9f3ff;
+  --color-purple-100: #efddfe;
+  --color-purple-200: #dbb1fc;
+  --color-purple-300: #c27afa;
+  --color-purple-400: #b258f9;
+  --color-purple-500: #9e2cf7;
+  --color-purple-600: #6907b6;
+  --color-purple-700: #580699;
+  --color-purple-800: #330359;
+  --color-purple-900: #0e0119;
+  --color-purple: #9e2cf7;
+
+  --animate-orbit: orbit calc(var(--duration) * 1s) linear infinite;
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-nitric-float: nitric-float 10s ease-in-out infinite alternate;
+  --animate-nitric-float-2: nitric-float-2 10s ease-in-out infinite alternate;
+
+  @keyframes orbit {
+    0% {
+      transform: rotate(0deg) translateY(calc(var(--radius) * 1px)) rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg) translateY(calc(var(--radius) * 1px))
+        rotate(-360deg);
+    }
+  }
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+  @keyframes nitric-float {
+    0% {
+      transform: translate(-2%, -2%);
+    }
+    20% {
+      transform: translate(20%, 22%);
+    }
+    40% {
+      transform: translate(25%, 28%);
+    }
+    60% {
+      transform: translate(20%, 20%);
+    }
+    80% {
+      transform: translate(12%, 10%);
+    }
+    100% {
+      transform: translate(-2%, -2%);
+    }
+  }
+  @keyframes nitric-float-2 {
+    0% {
+      transform: translate(2%, 2%);
+    }
+    20% {
+      transform: translate(-20%, -22%);
+    }
+    40% {
+      transform: translate(-25%, -28%);
+    }
+    60% {
+      transform: translate(-20%, -20%);
+    }
+    80% {
+      transform: translate(-12%, -10%);
+    }
+    100% {
+      transform: translate(2%, 2%);
+    }
+  }
+}
 
 @layer base {
   :root {
     --background: 0 0% 100%;
     --foreground: 240 5.9% 10%;
-    --foreground-light: theme('colors.zinc.300');
+    --foreground-light: var(--color-zinc-300);
     --card: 0 0% 100%;
     --card-foreground: 240 10% 3.9%;
     --popover: 0 0% 100%;
@@ -40,7 +256,7 @@
   .dark {
     --background: 236 23% 12%;
     --foreground: 0 0% 98%;
-    --foreground-light: theme('colors.zinc.300');
+    --foreground-light: var(--color-zinc-300);
     --card: 240 10% 3.9%;
     --card-foreground: 0 0% 98%;
     --code: 250 27% 17%;
@@ -64,13 +280,19 @@
     --chart-5: 340 75% 55%;
   }
 }
-
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
 @layer base {
-  * {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
     @apply border-border;
+  }
+
+  /* Tailwind CSS v4 no longer gives buttons a pointer cursor */
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
   }
   body {
     @apply bg-background text-foreground;
@@ -82,7 +304,7 @@
 }
 
 .video-container iframe {
-  @apply absolute left-0 top-0 h-full w-full rounded-xl border-0;
+  @apply absolute top-0 left-0 h-full w-full rounded-xl border-0;
 }
 
 .cloud-deploy-terminal .Terminal-window {

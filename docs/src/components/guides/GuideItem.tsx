@@ -32,7 +32,7 @@ export const GuideItem: React.FC<Props> = ({ guide, featured }) => {
             </p>
             <time
               dateTime={guide.published_at}
-              className="text-nowrap text-2xs text-muted-foreground"
+              className="text-2xs text-nowrap text-muted-foreground"
             >
               {new Date(guide.published_at).toLocaleDateString('en-US', {
                 year: 'numeric',
@@ -57,7 +57,7 @@ export const GuideItem: React.FC<Props> = ({ guide, featured }) => {
               {guide.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="items-center rounded-md border bg-zinc-600/10 px-2.5 py-0.5 text-xs font-semibold text-foreground transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                  className="items-center rounded-md border bg-zinc-600/10 px-2.5 py-0.5 text-xs font-semibold text-foreground transition-colors focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden"
                 >
                   {tag}
                 </span>

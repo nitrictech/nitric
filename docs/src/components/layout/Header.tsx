@@ -34,7 +34,7 @@ function TopLevelNavItem({
       <Link
         {...props}
         className={cn(
-          'text-sm font-semibold leading-5 text-zinc-600 transition hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white',
+          'text-sm leading-5 font-semibold text-zinc-600 transition hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white',
           isActive && 'text-zinc-900 dark:text-white',
           className,
         )}
@@ -63,10 +63,10 @@ export const Header = forwardRef<React.ElementRef<'div'>, HeaderProps>(
         className={clsx(
           className,
           'fixed inset-x-0 top-0 z-50 flex h-14 items-center justify-between gap-12 px-4 transition sm:px-6 lg:z-30 lg:px-8',
-          !isInsideMobileNavigation && 'backdrop-blur-sm dark:backdrop-blur',
+          !isInsideMobileNavigation && 'backdrop-blur-xs dark:backdrop-blur-sm',
           isInsideMobileNavigation
             ? 'bg-white dark:bg-background'
-            : 'bg-white/[var(--bg-opacity-light)] dark:bg-background/[var(--bg-opacity-dark)]',
+            : 'bg-white/(--bg-opacity-light) dark:bg-background/(--bg-opacity-dark)',
         )}
         style={
           {

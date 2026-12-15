@@ -68,10 +68,10 @@ const Pre: React.FC<Props> = ({
         </div>
       )}
       {showFileNamePanel && (
-        <div className="relative flex h-10 items-center justify-start pr-12 font-display text-2xs dark:text-zinc-300 sm:text-xs">
+        <div className="relative flex h-10 items-center justify-start pr-12 font-display text-2xs sm:text-xs dark:text-zinc-300">
           {/* one-off breakpoint to hide the filename on extremely narrow screens - to avoid interfering with the lang select */}
           <div className="relative flex h-full items-center border-r dark:border-zinc-300/5">
-            <span className="hidden whitespace-nowrap px-4 py-2 min-[320px]:block">
+            <span className="hidden px-4 py-2 whitespace-nowrap min-[320px]:block">
               {title}
             </span>
             <div className="absolute bottom-0 z-10 h-px w-full bg-primary-300" />

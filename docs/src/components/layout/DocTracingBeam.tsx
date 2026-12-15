@@ -28,7 +28,7 @@ export const DocTracingBeam = ({
     <motion.div
       className={cn('relative mx-auto h-full w-full max-w-4xl', className)}
     >
-      <div className="absolute -left-4 top-1 mb-2 ml-1 md:-left-16">
+      <div className="absolute top-1 -left-4 mb-2 ml-1 md:-left-16">
         <svg
           viewBox={`0 0 20 ${svgHeight}`}
           width="20"
@@ -64,12 +64,15 @@ export const DocTracingBeam = ({
               y1={y1} // set y1 for gradient
               y2={useSpring(y2)} // set y2 for gradient
             >
-              <stop stopColor="var(--primary-500)" stopOpacity="0"></stop>
-              <stop stopColor="var(--primary-500)"></stop>
-              <stop offset="0.325" stopColor="var(--secondary-700)"></stop>
+              <stop stopColor="var(--color-primary-500)" stopOpacity="0"></stop>
+              <stop stopColor="var(--color-primary-500)"></stop>
+              <stop
+                offset="0.325"
+                stopColor="var(--color-secondary-700)"
+              ></stop>
               <stop
                 offset="1"
-                stopColor="var(--secondary-500)"
+                stopColor="var(--color-secondary-500)"
                 stopOpacity="0"
               ></stop>
             </motion.linearGradient>

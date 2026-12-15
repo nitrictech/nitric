@@ -2,50 +2,49 @@
 :root {
   --docsearch-primary-color: red;
   --docsearch-highlight-color: var(--docsearch-primary-color);
-  --docsearch-muted-color: theme('colors.zinc.500');
-  --docsearch-emphasis-color: theme('colors.zinc.900');
+  --docsearch-muted-color: var(--color-zinc-500);
+  --docsearch-emphasis-color: var(--color-zinc-900);
   --docsearch-logo-color: #5468ff;
   --docsearch-modal-width: 35rem;
-  --docsearch-modal-background: theme('colors.white');
-  --docsearch-modal-shadow: theme('boxShadow.xl');
+  --docsearch-modal-background: var(--color-white);
+  --docsearch-modal-shadow: var(--shadow-xl);
   --docsearch-searchbox-height: 3rem;
-  --docsearch-hit-color: theme('colors.zinc.700');
-  --docsearch-hit-active-color: theme('colors.primary.500');
-  --docsearch-hit-active-background: theme('colors.zinc.100');
+  --docsearch-hit-color: var(--color-zinc-700);
+  --docsearch-hit-active-color: var(--color-primary-500);
+  --docsearch-hit-active-background: var(--color-zinc-100);
   --docsearch-footer-height: 3rem;
-  --docsearch-border-color: theme('colors.zinc.200');
-  --docsearch-input-color: theme('colors.zinc.900');
-  --docsearch-heading-color: theme('colors.zinc.900');
-  --docsearch-key-background: theme('colors.zinc.100');
-  --docsearch-key-hover-background: theme('colors.zinc.200');
-  --docsearch-key-color: theme('colors.zinc.500');
-  --docsearch-action-color: theme('colors.zinc.400');
-  --docsearch-action-active-background: theme('colors.zinc.200');
-  --docsearch-loading-background: theme('colors.zinc.400');
-  --docsearch-loading-foreground: theme('colors.zinc.900');
+  --docsearch-border-color: var(--color-zinc-200);
+  --docsearch-input-color: var(--color-zinc-900);
+  --docsearch-heading-color: var(--color-zinc-900);
+  --docsearch-key-background: var(--color-zinc-100);
+  --docsearch-key-hover-background: var(--color-zinc-200);
+  --docsearch-key-color: var(--color-zinc-500);
+  --docsearch-action-color: var(--color-zinc-400);
+  --docsearch-action-active-background: var(--color-zinc-200);
+  --docsearch-loading-background: var(--color-zinc-400);
+  --docsearch-loading-foreground: var(--color-zinc-900);
 }
 
 .dark {
   --docsearch-highlight-color: var(--docsearch-primary-color);
-  --docsearch-muted-color: theme('colors.zinc.400');
-  --docsearch-emphasis-color: theme('colors.white');
-  --docsearch-logo-color: theme('colors.zinc.300');
-  --docsearch-modal-background: theme('colors.gray.800');
-  --docsearch-modal-shadow:
-    0 0 0 1px theme('colors.zinc.700'), theme('boxShadow.xl');
-  --docsearch-hit-color: theme('colors.zinc.300');
-  --docsearch-hit-active-color: theme('colors.primary.300');
+  --docsearch-muted-color: var(--color-zinc-400);
+  --docsearch-emphasis-color: var(--color-white);
+  --docsearch-logo-color: var(--color-zinc-300);
+  --docsearch-modal-background: var(--color-gray-800);
+  --docsearch-modal-shadow: 0 0 0 1px var(--color-zinc-700), var(--shadow-xl);
+  --docsearch-hit-color: var(--color-zinc-300);
+  --docsearch-hit-active-color: var(--color-primary-300);
   --docsearch-hit-active-background: rgb(51 65 85 / 0.3);
   --docsearch-border-color: rgb(148 163 184 / 0.1);
-  --docsearch-heading-color: theme('colors.white');
+  --docsearch-heading-color: var(--color-white);
   --docsearch-key-background: rgb(51 65 85 / 0.4);
   --docsearch-key-hover-background: rgb(51 65 85 / 0.8);
-  --docsearch-key-color: theme('colors.zinc.400');
-  --docsearch-input-color: theme('colors.white');
-  --docsearch-action-color: theme('colors.zinc.500');
-  --docsearch-action-active-background: theme('colors.zinc.700');
-  --docsearch-loading-background: theme('colors.zinc.500');
-  --docsearch-loading-foreground: theme('colors.white');
+  --docsearch-key-color: var(--color-zinc-400);
+  --docsearch-input-color: var(--color-white);
+  --docsearch-action-color: var(--color-zinc-500);
+  --docsearch-action-active-background: var(--color-zinc-700);
+  --docsearch-loading-background: var(--color-zinc-500);
+  --docsearch-loading-foreground: var(--color-white);
 }
 
 .DocSearch--active {
@@ -111,11 +110,11 @@
 }
 
 .DocSearch-Input:focus-visible {
-  @apply outline-none ring-1 ring-primary-500;
+  @apply ring-1 ring-primary-500 outline-hidden;
 }
 
 .DocSearch-Input::placeholder {
-  color: theme('colors.zinc.400');
+  color: var(--color-zinc-400);
   opacity: 1;
 }
 
@@ -285,14 +284,14 @@
 .DocSearch-Hit a {
   display: block;
   width: 100%;
-  border-radius: theme('borderRadius.lg');
+  border-radius: var(--radius-lg);
 }
 
 .DocSearch-Hit-source,
 .DocSearch-NoResults .DocSearch-Help {
   margin-left: 0.75rem;
   margin-bottom: 0.5rem;
-  font-family: theme('fontFamily.sans');
+  font-family: var(--font-sans);
   color: var(--docsearch-heading-color);
   font-size: 0.875rem;
   font-weight: 500;
@@ -418,7 +417,7 @@ svg.DocSearch-Hit-Select-Icon {
 
 .DocSearch-Prefill {
   width: 100%;
-  border-radius: theme('borderRadius.lg');
+  border-radius: var(--radius-lg);
 }
 
 .DocSearch-Footer {
@@ -447,7 +446,7 @@ svg.DocSearch-Hit-Select-Icon {
   flex: none;
   font-size: 0.75rem;
   user-select: none;
-  border-radius: theme('borderRadius.md');
+  border-radius: var(--radius-md);
   padding: 0 0.375rem;
   height: 1.5rem;
   margin-right: 1rem;
@@ -457,14 +456,14 @@ svg.DocSearch-Hit-Select-Icon {
   background: var(--docsearch-key-hover-background);
 }
 
-@screen sm {
+@media (width >= theme(--breakpoint-sm)) {
   .DocSearch-Container {
     height: 100vh;
   }
 
   .DocSearch-Modal {
     height: auto;
-    border-radius: theme('borderRadius.xl');
+    border-radius: var(--radius-xl);
     box-shadow: var(--docsearch-modal-shadow);
     margin: 4rem auto auto;
     width: auto;
@@ -500,7 +499,7 @@ svg.DocSearch-Hit-Select-Icon {
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: theme('borderRadius.md');
+    border-radius: var(--radius-md);
     margin-right: 0.375rem;
   }
 
