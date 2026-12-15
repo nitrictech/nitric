@@ -12,6 +12,8 @@ const nextConfig = {
   basePath: '/docs',
   pageExtensions: ['js', 'jsx', 'ts', 'tsx', 'mdx'],
   agentRules: false,
+  // mermaid-cli loads Mermaid's browser bundle from node_modules at runtime.
+  serverExternalPackages: ['@mermaid-js/mermaid-cli'],
   experimental: {
     agentUpgrade: false,
     scrollRestoration: true,
