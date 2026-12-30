@@ -16,6 +16,7 @@ variable "listeners" {
     active_directory_tenant_id     = string
     event_token                    = string
     event_type                     = list(string)
+    key_prefix_filter              = string
   }))
 }
 
