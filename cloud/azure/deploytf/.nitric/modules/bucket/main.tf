@@ -19,14 +19,29 @@ resource "azurerm_storage_container" "container" {
   # metadata = var.tags
 }
 
+# Generate a unique name for each event subscription. All buckets share the storage account
+# scope, so the service name alone isn't unique when a service listens to multiple buckets.
+resource "random_string" "event_subscription_name" {
+  for_each = var.listeners
+
+  length  = 24
+  special = false
+  upper   = false
+}
+
 # Create an event subscription
 resource "azurerm_eventgrid_event_subscription" "subscription" {
   for_each = var.listeners
 
-  name                  = replace(each.key, "_", "-")
+  name                  = random_string.event_subscription_name[each.key].result
   scope                 = var.storage_account_id
   event_delivery_schema = "EventGridSchema"
   included_event_types  = each.value.event_type
+
+  # The scope is the whole storage account, so limit events to this bucket and key prefix
+  subject_filter {
+    subject_begins_with = "/blobServices/default/containers/${azurerm_storage_container.container.name}/blobs/${each.value.key_prefix_filter}"
+  }
 
   retry_policy {
     max_delivery_attempts = 10

@@ -15,6 +15,8 @@
 package deploytf
 
 import (
+	"strings"
+
 	"github.com/aws/jsii-runtime-go"
 	"github.com/hashicorp/terraform-cdk-go/cdktf"
 	"github.com/nitrictech/nitric/cloud/azure/deploytf/generated/bucket"
@@ -29,7 +31,8 @@ type BucketSubscriber struct {
 	// ActiveDirectoryAppIdOrUri *string   `json:"active_directory_app_id_or_uri"`
 	// ActiveDirectoryTenantId   *string   `json:"active_directory_tenant_id"`
 	// EventToken                *string   `json:"event_token"`
-	EventType []*string `json:"event_type"`
+	EventType       []*string `json:"event_type"`
+	KeyPrefixFilter *string   `json:"key_prefix_filter"`
 }
 
 func eventTypeToStorageEventType(eventType storagepb.BlobEventType) []*string {
@@ -59,6 +62,8 @@ func (n *NitricAzureTerraformProvider) Bucket(stack cdktf.TerraformStack, name s
 				EventToken:                svc.EventTokenOutput(),
 			},
 			EventType: eventTypeToStorageEventType(v.GetConfig().BlobEventType),
+			// Azure subject filters don't support wildcards, so a trailing "*" is removed
+			KeyPrefixFilter: jsii.String(strings.TrimRight(v.GetConfig().GetKeyPrefixFilter(), "*")),
 		}
 		allDependants = append(allDependants, svc)
 	}
